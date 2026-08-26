@@ -1,7 +1,7 @@
 <main class="catalog-page">
   <app-header
     type="catalog"
-    title="Catalogo"
+    title="Catálogo"
     searchPlaceholder="Busca entre los proyectos..."
     [initialQuery]="currentQuery"
     [userDisplayName]="auth.currentUser?.displayName ?? null"
@@ -24,7 +24,7 @@
     aria-label="Menú principal"
   >
     <div class="side-menu-header">
-      <span class="side-menu-title">Menú</span>
+      <span class="side-menu-title u-eyebrow">Menú</span>
       <button type="button" class="side-menu-close" aria-label="Cerrar menú" (click)="menuOpen = false">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg>
       </button>
@@ -37,7 +37,7 @@
         <div class="side-menu-section">
           <span class="side-menu-avatar">{{ (auth.currentUser?.displayName || '?').charAt(0).toUpperCase() }}</span>
           <span class="side-menu-section-text">
-            <span class="side-menu-section-title">Sesión</span>
+            <span class="side-menu-section-title u-eyebrow">Sesión</span>
             <span class="side-menu-muted">{{ auth.currentUser?.displayName }}</span>
           </span>
         </div>
@@ -59,53 +59,169 @@
     </nav>
   </aside>
 
-  <section class="toolbar">
-    <div class="filters">
-      <app-select
-        [options]="categoryOptions"
-        [selectedValue]="selectedCategory"
-        placeholder="Filtro de categoria"
-        (valueChange)="onCategoryChange($event)"
-      ></app-select>
-      <app-select
-        [options]="sortOptions"
-        [selectedValue]="selectedSort"
-        placeholder="Ordenar por"
-        (valueChange)="onSortChange($event)"
-      ></app-select>
-    </div>
+  <div class="u-page">
+    <header class="page-head">
+      <div class="page-head-main">
+        <p class="u-eyebrow">Biblioteca</p>
+        <h1 class="page-title">Catálogo</h1>
+        <p class="u-lede">
+          Las presentaciones del grupo, listas para abrir, revisar o seguir editando.
+        </p>
 
-    <div class="actions actions-create">
-      <app-button variant="pill" size="sm" routerLink="/crear-presentacion">
-        Abrir editor
-      </app-button>
-    </div>
-  </section>
+        @if (currentQuery) {
+          <button
+            type="button"
+            class="query-chip"
+            (click)="onClearSearch()"
+            [attr.aria-label]="'Quitar la búsqueda ' + currentQuery"
+          >
+            <span class="query-chip-text">Buscando: «{{ currentQuery }}»</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          </button>
+        }
+      </div>
 
-  <section class="grid">
+      <div class="page-head-aside">
+        <app-button variant="pill" routerLink="/crear-presentacion">Crear presentación</app-button>
+      </div>
+    </header>
+  </div>
+
+  <div class="toolbar-bar">
+    <div class="u-page toolbar">
+      <div class="filters">
+        <div class="filter-field">
+          <span class="u-eyebrow filter-label">Categoría</span>
+          <app-select
+            [options]="categoryOptions"
+            [selectedValue]="selectedCategory"
+            placeholder="Todas las categorías"
+            ariaLabel="Filtrar por categoría"
+            (valueChange)="onCategoryChange($event)"
+          ></app-select>
+        </div>
+        <div class="filter-field">
+          <span class="u-eyebrow filter-label">Orden</span>
+          <app-select
+            [options]="sortOptions"
+            [selectedValue]="selectedSort"
+            placeholder="Ordenar por"
+            ariaLabel="Ordenar las presentaciones"
+            (valueChange)="onSortChange($event)"
+          ></app-select>
+        </div>
+      </div>
+
+      <p class="u-meta result-count" aria-live="polite">
+        @if (loading) {
+          Cargando…
+        } @else {
+          {{ filteredItems.length }}
+          {{ filteredItems.length === 1 ? 'presentación' : 'presentaciones' }}
+        }
+      </p>
+    </div>
+  </div>
+
+  <div class="u-page catalog-body">
     @if (loading) {
-      <p class="catalog-empty">Cargando presentaciones...</p>
+      <section class="grid" aria-busy="true" aria-label="Cargando presentaciones">
+        @for (slot of skeletonSlots; track slot) {
+          <div class="ghost-card" aria-hidden="true">
+            <div class="ghost-thumb u-skeleton"></div>
+            <div class="ghost-lines">
+              <span class="ghost-line u-skeleton"></span>
+              <span class="ghost-line ghost-line-short u-skeleton"></span>
+            </div>
+          </div>
+        }
+      </section>
     } @else if (filteredItems.length === 0) {
-      <p class="catalog-empty">No hay presentaciones que coincidan con la búsqueda.</p>
+      <section class="empty-state">
+        <svg class="empty-art" width="44" height="44" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.25" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.5" y="4" width="19" height="13" rx="1.5" />
+          <path d="M8 21h8M12 17v4" />
+          <path d="M7 9h6M7 12.5h4" />
+        </svg>
+        @if (isFiltered) {
+          <h2 class="empty-title">Tu búsqueda no encontró nada</h2>
+          <p class="empty-lede">
+            Prueba con otras palabras o quita los filtros para ver el catálogo completo.
+          </p>
+          <div class="empty-actions">
+            <app-button variant="secondary" (onClick)="onResetFilters()">Quitar filtros</app-button>
+            <app-button variant="primary" routerLink="/crear-presentacion">Crear presentación</app-button>
+          </div>
+        } @else {
+          <h2 class="empty-title">Todavía no hay presentaciones</h2>
+          <p class="empty-lede">
+            En cuanto alguien publique la primera, aparecerá aquí. Puedes empezar tú.
+          </p>
+          <div class="empty-actions">
+            <app-button variant="primary" routerLink="/crear-presentacion">Crear la primera</app-button>
+          </div>
+        }
+      </section>
     } @else {
-      @for (item of filteredItems; track item.id) {
-        <app-card variant="elevated" [clickable]="true">
-          <div class="preview" (click)="onVer(item)"></div>
-          <div class="meta">
-            <p>Autor: {{ item.ownerName }}</p>
-            <p>Titulo: {{ item.title }}</p>
-          </div>
-          <div class="card-actions">
-            <app-button variant="secondary" size="sm" (onClick)="onVer(item)">Ver</app-button>
+      <section class="grid" aria-label="Presentaciones">
+        @for (item of filteredItems; track item.id) {
+          <app-card variant="elevated" [clickable]="true">
+            <div
+              class="pres-main"
+              role="link"
+              tabindex="0"
+              [attr.aria-label]="'Ver ' + item.title"
+              (click)="onVer(item)"
+              (keydown.enter)="onVer(item)"
+              (keydown.space)="$event.preventDefault(); onVer(item)"
+            >
+              <div class="thumb">
+                <svg class="thumb-art" viewBox="0 0 160 90" aria-hidden="true">
+                  <rect class="thumb-sheet" x="17" y="12" width="126" height="66" rx="3" />
+                  <rect class="thumb-bar" x="28" y="24" width="54" height="8" rx="2" />
+                  <rect class="thumb-line" x="28" y="41" width="88" height="4" rx="2" />
+                  <rect class="thumb-line" x="28" y="50" width="74" height="4" rx="2" />
+                  <rect class="thumb-line" x="28" y="59" width="48" height="4" rx="2" />
+                </svg>
+                <span class="thumb-badge u-eyebrow">{{ categoryLabel(item.category) }}</span>
+              </div>
+
+              <div class="pres-meta">
+                <h2 class="pres-title">{{ item.title }}</h2>
+                <p class="u-meta pres-byline">
+                  {{ item.ownerName }} · {{ item.updatedAt | date: 'd MMM y' }}
+                </p>
+              </div>
+            </div>
+
             @if (isOwner(item)) {
-              <app-button variant="secondary" size="sm" (onClick)="onEditar(item)">Editar</app-button>
-              <app-button variant="danger" size="sm" (onClick)="onBorrar(item)">Borrar</app-button>
+              <div class="pres-actions">
+                <app-button
+                  variant="ghost"
+                  size="sm"
+                  [ariaLabel]="'Editar ' + item.title"
+                  (click)="$event.stopPropagation()"
+                  (onClick)="onEditar(item)"
+                >Editar</app-button>
+                <app-button
+                  variant="danger"
+                  size="sm"
+                  [ariaLabel]="'Borrar ' + item.title"
+                  (click)="$event.stopPropagation()"
+                  (onClick)="onBorrar(item)"
+                >Borrar</app-button>
+              </div>
             }
-          </div>
-        </app-card>
-      }
+          </app-card>
+        }
+      </section>
     }
-  </section>
+  </div>
 
   <app-login-modal
     [open]="loginModalOpen"

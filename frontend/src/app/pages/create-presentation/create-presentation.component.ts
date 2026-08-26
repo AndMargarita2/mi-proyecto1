@@ -3,6 +3,7 @@ import {
   Component,
   ViewChild,
   ElementRef,
+  AfterViewInit,
   HostListener,
   OnDestroy,
   OnInit,
@@ -50,7 +51,7 @@ interface ShapeRenderData {
   templateUrl: './create-presentation.component.html',
   styleUrl: './create-presentation.component.css'
 })
-export class CreatePresentationComponent implements OnInit, OnDestroy {
+export class CreatePresentationComponent implements OnInit, AfterViewInit, OnDestroy {
   private static readonly LS_LAST_PRESENTATION = 'mp_editor_ultima_presentacion';
 
   private readonly router = inject(Router);
@@ -76,9 +77,9 @@ export class CreatePresentationComponent implements OnInit, OnDestroy {
   protected presentationTitle = 'Presentacion2';
   protected presentationCategory: PresentationCategory = 'tech';
   protected readonly categoryOptions: SelectOption[] = [
-    { value: 'tech', label: 'Tecnologia' },
+    { value: 'tech', label: 'Tecnología' },
     { value: 'business', label: 'Negocios' },
-    { value: 'education', label: 'Educacion' }
+    { value: 'education', label: 'Educación' }
   ];
   /** Texto mostrado para la última visita al editor (desde localStorage). */
   protected lastPresentationMeta: LastPresentationMeta | null = null;
@@ -203,7 +204,6 @@ export class CreatePresentationComponent implements OnInit, OnDestroy {
           // No es el dueño (logueado o anónimo): puede ver la presentación,
           // pero no editarla.
           this.readOnly = true;
-          setTimeout(() => this.updateViewerScale());
         }
         this.persistLastPresentationView();
         this.cdr.markForCheck();
@@ -216,8 +216,35 @@ export class CreatePresentationComponent implements OnInit, OnDestroy {
     });
   }
 
+  ngAfterViewInit(): void {
+    this.observeViewerContainer();
+  }
+
   ngOnDestroy(): void {
+    this.viewerResizeObserver?.disconnect();
+    this.viewerResizeObserver = undefined;
     this.persistLastPresentationView();
+  }
+
+  /**
+   * Observa el contenedor del lienzo en modo "Ver".
+   *
+   * Medir una sola vez tras un setTimeout no basta: en el primer frame el layout
+   * todavía no se asentó (fuentes web, media queries), y en un teléfono la escala
+   * se quedaba clavada en el mínimo de 0.2 dejando la diapositiva diminuta. El
+   * observer recalcula cuando el contenedor cambia de tamaño de verdad: carga
+   * inicial, rotación de pantalla y cambio de ventana.
+   */
+  private observeViewerContainer(): void {
+    const container = this.mainCanvas?.nativeElement?.parentElement as HTMLElement | undefined;
+    if (!container) return;
+
+    this.updateViewerScale();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    this.viewerResizeObserver?.disconnect();
+    this.viewerResizeObserver = new ResizeObserver(() => this.updateViewerScale());
+    this.viewerResizeObserver.observe(container);
   }
 
   /** Crea o actualiza la presentación en el backend según haya o no un id de ruta. */
@@ -324,9 +351,9 @@ export class CreatePresentationComponent implements OnInit, OnDestroy {
    * el CSS lo achique solo, o el contenido se saldría del recuadro.
    */
   protected viewerScale = 1;
+  private viewerResizeObserver?: ResizeObserver;
 
   private updateViewerScale(): void {
-    if (!this.readOnly) return;
     const container = this.mainCanvas?.nativeElement?.parentElement as HTMLElement | undefined;
     if (!container) return;
     const available = container.clientWidth - 32; // padding del contenedor
@@ -334,7 +361,16 @@ export class CreatePresentationComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  /** Estilo del lienzo cuando se está viendo (no editando) una presentación. */
+  /**
+   * Estilo del lienzo, tanto editando como viendo.
+   *
+   * El lienzo se renderiza SIEMPRE a su tamaño lógico (1200x675) y se reduce con
+   * transform. Encogerlo con `width:100%` descolocaba los elementos: sus
+   * coordenadas son px absolutos en ese espacio de 1200, así que en una pantalla
+   * de 390px caían fuera del recuadro. Con transform el sistema de coordenadas se
+   * conserva intacto a cualquier tamaño (y de paso desaparece la deriva de ~5%
+   * que ya había en monitores de menos de 1200px).
+   */
   getViewerCanvasStyle(): Record<string, string> {
     return {
       width: this.stageWidth + 'px',
@@ -686,13 +722,15 @@ export class CreatePresentationComponent implements OnInit, OnDestroy {
       event.source.reset();
       return;
     }
-    // Obtener el desplazamiento delta del movimiento de arrastre
+    // event.distance viene en píxeles de pantalla. Como el lienzo se dibuja
+    // escalado, hay que convertirlo al espacio lógico de 1200x675 dividiendo
+    // por la escala; si no, el elemento se queda corto respecto al dedo.
     const delta = event.distance;
-    
-    // Actualizar la posición del elemento con el desplazamiento
+    const scale = this.viewerScale || 1;
+
     if (delta) {
-      element.x = element.x + delta.x;
-      element.y = element.y + delta.y;
+      element.x = element.x + delta.x / scale;
+      element.y = element.y + delta.y / scale;
     }
     
     // Resetear el drag para que no se acumule el transform
@@ -706,11 +744,14 @@ export class CreatePresentationComponent implements OnInit, OnDestroy {
     return this.getElementStyle({ ...element, selected: false }, true);
   }
 
-  /** Borde del elemento: selección > caja punteada de texto (solo editor) > sin borde. */
+  /**
+   * Borde del elemento: selección > caja punteada de texto (solo editor) > sin borde.
+   * Los colores salen de los tokens de styles.css (var() resuelve en estilos inline).
+   */
   private getElementBorder(element: Element, isPresentation: boolean): string {
-    if (element.selected) return '2px solid #2563eb';
+    if (element.selected) return '2px solid var(--chrome-accent)';
     if (!isPresentation && !this.readOnly && element.type === 'text') {
-      return '1px dashed rgba(100, 116, 139, 0.6)';
+      return '1px dashed var(--line-strong)';
     }
     return 'none';
   }
@@ -735,7 +776,7 @@ export class CreatePresentationComponent implements OnInit, OnDestroy {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      transition: 'border 0.2s ease',
+      transition: 'border var(--dur) var(--ease)',
       backgroundColor: 'transparent',
       color: elementColor,
       ...(element.opacity != null ? { opacity: element.opacity } : {})

@@ -1,0 +1,42 @@
+# Blueprint de Render: runtime de Python nativo, sin Docker.
+# Render detecta requirements.txt, instala y arranca uvicorn.
+services:
+  - type: web
+    name: mi-proyecto1-api
+    runtime: python
+    # Todo el backend vive en esta carpeta; el frontend no se toca aquí.
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # $PORT lo inyecta Render: fijar 8000 haría que el health check falle.
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      # Se fija a propósito: en versiones muy recientes de Python todavía no
+      # hay wheels de psycopg2-binary y la instalación intentaría compilarlo.
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      # Activa las comprobaciones de producción (exige JWT_SECRET real).
+      - key: ENV
+        value: production
+      # Se genera solo: sin esto la app se niega a arrancar.
+      - key: JWT_SECRET
+        generateValue: true
+      # La URL de Cloudflare Pages, para que el navegador no bloquee por CORS.
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Admin inicial (la base arranca vacía). Se definen en el panel de Render.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mi-proyecto1-db
+          property: connectionString
+
+databases:
+  - name: mi-proyecto1-db
+    plan: free

@@ -1,0 +1,5 @@
+# Angular es una SPA: el enrutado vive en el navegador, no en el servidor.
+# Sin esta regla, entrar directo a /catalogo (o recargar ahí) da 404 en
+# Cloudflare Pages, porque no existe un archivo con ese nombre.
+# El 200 sirve index.html conservando la URL, y Angular resuelve la ruta.
+/*    /index.html   200

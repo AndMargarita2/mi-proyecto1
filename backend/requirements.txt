@@ -5,3 +5,5 @@ python-jose[cryptography]
 bcrypt
 python-multipart
 pydantic[email]
+# Driver de Postgres: solo se usa si DATABASE_URL apunta a Postgres.
+psycopg2-binary

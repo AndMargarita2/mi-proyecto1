@@ -1,5 +1,6 @@
 <main class="admin-page">
   <app-header
+    [showSearch]="false"
     type="catalog"
     logoText="D"
     title="Panel del maestro"
@@ -8,53 +9,107 @@
     [isAdmin]="auth.currentUser?.isAdmin ?? false"
   ></app-header>
 
-  <section class="admin-body">
-    <h1>Solicitudes de acceso pendientes</h1>
-    <p class="admin-subtitle">
-      Aprueba o rechaza a quienes pidieron una cuenta. Solo los usuarios aprobados pueden
-      iniciar sesión.
-    </p>
+  <div class="u-page admin-body">
+    <header class="page-head">
+      <p class="u-eyebrow">Administración</p>
+      <div class="page-title-row">
+        <h1 class="page-title">Solicitudes de acceso</h1>
+        @if (!loading && solicitudes.length > 0) {
+          <span
+            class="count-badge"
+            [attr.aria-label]="solicitudes.length + ' solicitudes pendientes'"
+          >{{ solicitudes.length }}</span>
+        }
+      </div>
+      <p class="u-lede">
+        Aprueba o rechaza a quienes pidieron una cuenta. Solo los usuarios aprobados pueden
+        iniciar sesión.
+      </p>
+    </header>
 
     @if (errorMessage) {
-      <p class="admin-error">{{ errorMessage }}</p>
+      <div class="alert" role="alert">
+        <svg class="alert-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7.75v5" />
+          <path d="M12 16.25h.01" />
+        </svg>
+        <span>{{ errorMessage }}</span>
+      </div>
     }
 
     @if (loading) {
-      <p class="admin-empty">Cargando solicitudes...</p>
-    } @else if (solicitudes.length === 0) {
-      <p class="admin-empty">No hay solicitudes pendientes por ahora.</p>
-    } @else {
-      <div class="solicitudes-list">
-        @for (user of solicitudes; track user.id) {
-          <app-card variant="elevated" class="solicitud-card">
-            <div class="solicitud-row">
-              <div class="solicitud-info">
-                <p class="solicitud-name">{{ user.displayName }}</p>
-                <p class="solicitud-email">{{ user.email }}</p>
-                <p class="solicitud-date">Solicitado: {{ user.createdAt | date: 'short' }}</p>
-              </div>
-              <div class="solicitud-actions">
-                <app-button
-                  variant="primary"
-                  size="sm"
-                  [disabled]="busyId === user.id"
-                  (onClick)="aprobar(user)"
-                >
-                  Aprobar
-                </app-button>
-                <app-button
-                  variant="danger"
-                  size="sm"
-                  [disabled]="busyId === user.id"
-                  (onClick)="rechazar(user)"
-                >
-                  Rechazar
-                </app-button>
-              </div>
+      <div class="requests" aria-busy="true" aria-label="Cargando solicitudes">
+        @for (slot of skeletonSlots; track slot) {
+          <div class="request-row" aria-hidden="true">
+            <span class="avatar u-skeleton"></span>
+            <div class="request-identity">
+              <span class="ghost-line u-skeleton"></span>
+              <span class="ghost-line ghost-line-short u-skeleton"></span>
             </div>
-          </app-card>
+          </div>
         }
       </div>
+    } @else if (solicitudes.length === 0) {
+      <section class="empty-state">
+        <span class="empty-art" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </span>
+        <h2 class="empty-title">No hay solicitudes pendientes</h2>
+        <p class="empty-lede">
+          Todo al día. Cuando alguien pida una cuenta, la verás aquí.
+        </p>
+      </section>
+    } @else {
+      <ul class="requests">
+        @for (user of solicitudes; track user.id) {
+          <li class="request-row">
+            <span class="avatar" aria-hidden="true">
+              {{ (user.displayName || '?').charAt(0).toUpperCase() }}
+            </span>
+
+            <div class="request-identity">
+              <p class="request-name">{{ user.displayName }}</p>
+              <p class="u-meta request-email">{{ user.email }}</p>
+            </div>
+
+            <p class="u-meta request-date">
+              <span class="u-sr-only">Solicitado el</span>
+              {{ user.createdAt | date: 'd MMM y' }}
+            </p>
+
+            <div class="request-actions">
+              <app-button
+                variant="primary"
+                size="sm"
+                [fullWidth]="true"
+                [disabled]="busyId === user.id"
+                [loading]="busyId === user.id"
+                [ariaLabel]="'Aprobar a ' + user.displayName"
+                (onClick)="aprobar(user)"
+              >
+                Aprobar
+              </app-button>
+              <app-button
+                variant="danger"
+                size="sm"
+                [fullWidth]="true"
+                [disabled]="busyId === user.id"
+                [loading]="busyId === user.id"
+                [ariaLabel]="'Rechazar a ' + user.displayName"
+                (onClick)="rechazar(user)"
+              >
+                Rechazar
+              </app-button>
+            </div>
+          </li>
+        }
+      </ul>
     }
-  </section>
+  </div>
 </main>

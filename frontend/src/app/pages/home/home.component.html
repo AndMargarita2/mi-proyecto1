@@ -22,7 +22,7 @@
     aria-label="Menú principal"
   >
     <div class="side-menu-header">
-      <span class="side-menu-title">Menú</span>
+      <span class="side-menu-title u-eyebrow">Menú</span>
       <button type="button" class="side-menu-close" aria-label="Cerrar menú" (click)="menuOpen = false">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg>
       </button>
@@ -33,9 +33,9 @@
 
       @if (auth.isLoggedIn) {
         <div class="side-menu-section">
-          <span class="side-menu-avatar">{{ (auth.currentUser?.displayName || '?').charAt(0).toUpperCase() }}</span>
+          <span class="side-menu-avatar" aria-hidden="true">{{ (auth.currentUser?.displayName || '?').charAt(0).toUpperCase() }}</span>
           <span class="side-menu-section-text">
-            <span class="side-menu-section-title">Sesión</span>
+            <span class="side-menu-section-title u-eyebrow">Sesión</span>
             <span class="side-menu-muted">{{ auth.currentUser?.displayName }}</span>
           </span>
         </div>
@@ -57,67 +57,177 @@
     </nav>
   </aside>
 
-  <section class="hero">
-    <div class="hero-content">
-      <p class="tagline">Tus ideas, proyectadas</p>
-      <h1>Crea presentaciones claras y atractivas en minutos</h1>
-      <app-button
-        variant="pill"
-        size="lg"
-        routerLink="/crear-presentacion"
-      >
-        Crea una nueva presentacion
-      </app-button>
-    </div>
-    <div class="hero-art" aria-hidden="true">
-      <div class="hero-slide hero-slide-1"></div>
-      <div class="hero-slide hero-slide-2"></div>
-      <div class="hero-slide hero-slide-3"></div>
-    </div>
-  </section>
-
-  @if (auth.isLoggedIn && myPresentations.length > 0) {
-    <section class="deck-section">
-      <div class="section-head">
-        <h2>Tus presentaciones</h2>
-        <a routerLink="/catalogo" class="see-all">Ver todo</a>
-      </div>
-      <div class="carousel">
-        <button
-          type="button"
-          class="carousel-nav carousel-nav-prev"
-          aria-label="Anterior"
-          (click)="scrollTrack(mineTrack, -1)"
-        >&lsaquo;</button>
-        <div class="slider-track" #mineTrack>
-          @for (item of myPresentations; track item.id) {
-            <app-card variant="elevated" [clickable]="true" (click)="openPresentation(item)">
-              <div class="slide-image"></div>
-              <div class="slide-card-body">
-                <h3>{{ item.title }}</h3>
-              </div>
-            </app-card>
-          }
+  <!-- Portada solo para visitantes: con sesión, la home va directa al contenido. -->
+  @if (!auth.isLoggedIn) {
+    <section class="hero u-page">
+      <div class="hero-content">
+        <p class="u-eyebrow hero-kicker">Tus ideas, proyectadas</p>
+        <h1 class="u-display hero-title">Cada idea, en su propia diapositiva.</h1>
+        <p class="u-lede hero-lede">
+          Escribe, ordena y proyecta. Un editor sobrio para armar una presentación
+          que se entienda de un vistazo.
+        </p>
+        <div class="hero-actions">
+          <app-button variant="pill" size="lg" routerLink="/crear-presentacion">
+            Crear una presentación
+          </app-button>
+          <app-button variant="ghost" size="lg" routerLink="/catalogo">
+            Explorar el catálogo
+          </app-button>
         </div>
-        <button
-          type="button"
-          class="carousel-nav carousel-nav-next"
-          aria-label="Siguiente"
-          (click)="scrollTrack(mineTrack, 1)"
-        >&rsaquo;</button>
       </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-stack">
+          <div class="hero-sheet hero-sheet-back"></div>
+          <div class="hero-sheet hero-sheet-mid">
+            <span class="sheet-bar sheet-bar-sm"></span>
+            <span class="sheet-line"></span>
+            <span class="sheet-line sheet-line-short"></span>
+          </div>
+          <div class="hero-sheet hero-sheet-front">
+            <span class="sheet-bar"></span>
+            <span class="sheet-rule"></span>
+            <div class="sheet-body">
+              <div class="sheet-copy">
+                <span class="sheet-line"></span>
+                <span class="sheet-line"></span>
+                <span class="sheet-line sheet-line-short"></span>
+              </div>
+              <div class="sheet-chart">
+                <i></i><i></i><i class="is-accent"></i><i></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  }
+
+  <!-- Módulo de creación: reemplaza al CTA del héroe cuando hay sesión. -->
+  @if (auth.isLoggedIn) {
+    <section class="create-module u-page">
+      <a class="create-tile" routerLink="/crear-presentacion">
+        <span class="create-tile-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.75" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </span>
+        <span class="create-tile-text">
+          <span class="create-tile-title">Crear una presentación</span>
+          <span class="create-tile-copy u-meta">Empieza con una diapositiva en blanco</span>
+        </span>
+      </a>
     </section>
   }
 
-  <section class="deck-section">
+  @if (auth.isLoggedIn) {
+    <section class="deck-section u-page">
+      <div class="section-head">
+        <h2 class="u-h2 section-title">Tus presentaciones</h2>
+        @if (!loading && myPresentations.length > 0) {
+          <span class="section-count u-meta">{{ myPresentations.length }}</span>
+        }
+        <a routerLink="/catalogo" class="see-all">Ver todo</a>
+      </div>
+
+      @if (loading) {
+        <div class="deck-skeletons" aria-hidden="true">
+          @for (ghost of skeletons; track ghost) {
+            <div class="ghost-card">
+              <div class="ghost-thumb u-skeleton"></div>
+              <div class="ghost-body">
+                <span class="u-skeleton ghost-line"></span>
+                <span class="u-skeleton ghost-line ghost-line-short"></span>
+              </div>
+            </div>
+          }
+        </div>
+        <p class="u-sr-only" role="status">Cargando presentaciones</p>
+      } @else if (myPresentations.length === 0) {
+        <div class="deck-empty">
+          <p class="deck-empty-title u-h2">Todavía no has creado ninguna</p>
+          <p class="deck-empty-copy">Empieza con una diapositiva en blanco y ve armando la idea.</p>
+          <app-button variant="primary" size="md" routerLink="/crear-presentacion">
+            Crear la primera
+          </app-button>
+        </div>
+      } @else {
+        <div class="carousel">
+          <button
+            type="button"
+            class="carousel-nav carousel-nav-prev"
+            aria-label="Anterior"
+            (click)="scrollTrack(mineTrack, -1)"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="slider-track" #mineTrack>
+            @for (item of myPresentations; track item.id) {
+              <app-card variant="elevated" [clickable]="true" (click)="openPresentation(item)">
+                <div class="slide-image" [ngClass]="thumbClass(item.id)" aria-hidden="true">
+                  <span class="thumb-bar"></span>
+                  <span class="thumb-line"></span>
+                  <span class="thumb-line thumb-line-short"></span>
+                  <span class="thumb-chart">
+                    <i></i><i></i><i class="is-accent"></i><i></i>
+                  </span>
+                  <span class="thumb-dot"></span>
+                </div>
+                <div class="slide-card-body">
+                  <h3 class="slide-card-title">{{ item.title }}</h3>
+                  <p class="u-meta slide-card-meta">
+                    <span class="slide-card-owner">{{ item.ownerName }}</span>
+                    <span class="slide-card-sep" aria-hidden="true">·</span>
+                    <span>{{ item.updatedAt | date:'d MMM y' }}</span>
+                  </p>
+                </div>
+              </app-card>
+            }
+          </div>
+          <button
+            type="button"
+            class="carousel-nav carousel-nav-next"
+            aria-label="Siguiente"
+            (click)="scrollTrack(mineTrack, 1)"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      }
+    </section>
+  }
+
+  <section class="deck-section u-page">
     <div class="section-head">
-      <h2>Explora el catálogo</h2>
+      <h2 class="u-h2 section-title">Explora el catálogo</h2>
+      @if (!loading && otherPresentations.length > 0) {
+        <span class="section-count u-meta">{{ otherPresentations.length }}</span>
+      }
       <a routerLink="/catalogo" class="see-all">Ver todo</a>
     </div>
+
     @if (loading) {
-      <p class="catalog-loading">Cargando presentaciones...</p>
+      <div class="deck-skeletons" aria-hidden="true">
+        @for (ghost of skeletons; track ghost) {
+          <div class="ghost-card">
+            <div class="ghost-thumb u-skeleton"></div>
+            <div class="ghost-body">
+              <span class="u-skeleton ghost-line"></span>
+              <span class="u-skeleton ghost-line ghost-line-short"></span>
+            </div>
+          </div>
+        }
+      </div>
+      <p class="u-sr-only" role="status">Cargando presentaciones</p>
     } @else if (otherPresentations.length === 0) {
-      <p class="catalog-loading">Todavia no hay presentaciones de la comunidad.</p>
+      <div class="deck-empty">
+        <p class="deck-empty-title u-h2">El catálogo está vacío</p>
+        <p class="deck-empty-copy">Nadie ha publicado todavía. Puedes ser el primero.</p>
+        <app-button variant="primary" size="md" routerLink="/crear-presentacion">
+          Crear una presentación
+        </app-button>
+      </div>
     } @else {
       <div class="carousel">
         <button
@@ -125,13 +235,28 @@
           class="carousel-nav carousel-nav-prev"
           aria-label="Anterior"
           (click)="scrollTrack(catalogTrack, -1)"
-        >&lsaquo;</button>
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
         <div class="slider-track" #catalogTrack>
           @for (item of otherPresentations; track item.id) {
             <app-card variant="elevated" [clickable]="true" (click)="openPresentation(item)">
-              <div class="slide-image"></div>
+              <div class="slide-image" [ngClass]="thumbClass(item.id)" aria-hidden="true">
+                <span class="thumb-bar"></span>
+                <span class="thumb-line"></span>
+                <span class="thumb-line thumb-line-short"></span>
+                <span class="thumb-chart">
+                  <i></i><i></i><i class="is-accent"></i><i></i>
+                </span>
+                <span class="thumb-dot"></span>
+              </div>
               <div class="slide-card-body">
-                <h3>{{ item.title }}</h3>
+                <h3 class="slide-card-title">{{ item.title }}</h3>
+                <p class="u-meta slide-card-meta">
+                  <span class="slide-card-owner">{{ item.ownerName }}</span>
+                  <span class="slide-card-sep" aria-hidden="true">·</span>
+                  <span>{{ item.updatedAt | date:'d MMM y' }}</span>
+                </p>
               </div>
             </app-card>
           }
@@ -141,10 +266,25 @@
           class="carousel-nav carousel-nav-next"
           aria-label="Siguiente"
           (click)="scrollTrack(catalogTrack, 1)"
-        >&rsaquo;</button>
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
     }
   </section>
+
+  <footer class="home-footer">
+    <div class="u-page home-footer-inner">
+      <div class="footer-brand">
+        <span class="footer-wordmark">Deck</span>
+        <p class="footer-copy">Presentaciones claras, hechas en el navegador.</p>
+      </div>
+      <nav class="footer-links" aria-label="Enlaces del pie">
+        <a routerLink="/catalogo">Catálogo</a>
+        <a routerLink="/crear-presentacion">Crear</a>
+      </nav>
+    </div>
+  </footer>
 
   <app-login-modal
     [open]="loginModalOpen"
