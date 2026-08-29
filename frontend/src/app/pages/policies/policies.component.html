@@ -1,0 +1,73 @@
+<main class="policies-page">
+  <app-header
+    type="catalog"
+    title="Políticas y privacidad"
+    [showSearch]="false"
+    [userDisplayName]="auth.currentUser?.displayName ?? null"
+    [isAdmin]="auth.currentUser?.isAdmin ?? false"
+  ></app-header>
+
+  <div class="u-page policies-content">
+    <a routerLink="/" class="policies-back">← Volver al inicio</a>
+    <p class="u-eyebrow">Información del proyecto</p>
+    <h1 class="u-display">Políticas y privacidad</h1>
+    <p class="u-lede policies-intro">
+      almxlvx.com es un sitio desarrollado con fines educativos. Todo el contenido aquí
+      presentado tiene como propósito apoyar el aprendizaje y la creación de presentaciones.
+    </p>
+
+    <div class="policies-grid">
+      <section class="policy-card" aria-labelledby="purpose-title">
+        <p class="u-eyebrow">01</p>
+        <h2 id="purpose-title" class="u-h2">Uso del proyecto</h2>
+        <p>
+          Puedes utilizar la aplicación para practicar la creación de presentaciones y
+          colaborar con fines académicos o personales. No es una plataforma comercial,
+          institucional ni un servicio profesional.
+        </p>
+      </section>
+
+      <section class="policy-card" aria-labelledby="data-title">
+        <p class="u-eyebrow">02</p>
+        <h2 id="data-title" class="u-h2">Información que se guarda</h2>
+        <p>
+          Si creas una cuenta, la aplicación puede guardar los datos necesarios para
+          identificar tu sesión, como tu nombre y correo electrónico. También puede
+          guardar el contenido de las presentaciones que decidas crear.
+        </p>
+      </section>
+
+      <section class="policy-card" aria-labelledby="sharing-title">
+        <p class="u-eyebrow">03</p>
+        <h2 id="sharing-title" class="u-h2">Contenido y responsabilidad</h2>
+        <p>
+          Conserva únicamente contenido propio o que tengas permiso para utilizar.
+          Evita incluir información sensible, contraseñas, datos financieros o datos
+          personales de otras personas en tus presentaciones.
+        </p>
+      </section>
+
+      <section class="policy-card" aria-labelledby="limits-title">
+        <p class="u-eyebrow">04</p>
+        <h2 id="limits-title" class="u-h2">Alcance educativo</h2>
+        <p>
+          La aplicación se ofrece con fines de aprendizaje y puede cambiar, presentar
+          errores o dejar de estar disponible. No se garantiza la conservación permanente
+          de las cuentas ni de los contenidos.
+        </p>
+      </section>
+    </div>
+
+    <section class="policy-note" aria-labelledby="contact-title">
+      <p class="u-eyebrow">Contacto</p>
+      <h2 id="contact-title" class="u-h2">¿Tienes alguna duda?</h2>
+      <p>
+        Si necesitas solicitar una corrección o eliminación de información relacionada
+        con tu cuenta, contacta al responsable del proyecto por el canal académico
+        correspondiente.
+      </p>
+    </section>
+
+    <p class="policies-updated">Última actualización: agosto de 2026</p>
+  </div>
+</main>

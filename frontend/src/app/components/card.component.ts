@@ -1,69 +1,79 @@
-import { Component, Input } from '@angular/core';
+import { Component, HostBinding, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export type CardVariant = 'default' | 'elevated' | 'outlined';
 
+/**
+ * Contenedor de papel. En el sistema editorial la jerarquía la marca el filete
+ * y una sombra muy suave, nunca un borde grueso de color.
+ *
+ * default  = superficie plana con filete
+ * elevated = superficie con sombra que crece al hover (tarjetas de catálogo)
+ * outlined = solo filete marcado, sin relleno (bloques secundarios)
+ */
 @Component({
   selector: 'app-card',
   standalone: true,
   imports: [CommonModule],
   template: `
-    <article 
-      [class.default]="variant === 'default'" 
-      [class.elevated]="variant === 'elevated'" 
-      [class.outlined]="variant === 'outlined'" 
-      [class.clickable]="clickable"
-    >
+    <article [class]="'card ' + variant" [class.clickable]="clickable">
       <ng-content></ng-content>
     </article>
   `,
   styles: [`
     :host {
       display: block;
+      min-width: 0;
     }
 
-    article {
-      border-radius: 12px;
+    .card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
       overflow: hidden;
-      transition: all 0.2s ease;
+      transition:
+        border-color var(--dur) var(--ease),
+        box-shadow var(--dur) var(--ease),
+        transform var(--dur) var(--ease-out);
     }
 
     .default {
-      background-color: var(--color-surface, #0f172a);
-      border: 1px solid var(--color-border, rgba(51, 65, 85, 0.85));
-    }
-
-    .default:hover {
-      border-color: var(--color-border-subtle, rgba(148, 163, 184, 0.35));
+      box-shadow: none;
     }
 
     .elevated {
-      background-color: var(--color-surface, #0f172a);
-      border: 1px solid var(--color-border, rgba(51, 65, 85, 0.85));
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    }
-
-    .elevated:hover {
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: var(--shadow-sm);
     }
 
     .outlined {
       background-color: transparent;
-      border: 2px solid var(--color-accent-from, #2563eb);
+      border-color: var(--line-strong);
     }
 
     .clickable {
       cursor: pointer;
     }
 
-    .clickable.default:hover,
-    .clickable.elevated:hover,
-    .clickable.outlined:hover {
-      transform: translateY(-4px);
+    .clickable:hover {
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .clickable:active {
+      transform: translateY(0);
+      box-shadow: var(--shadow-sm);
+    }
+
+    :host(:focus-visible) .card {
+      box-shadow: var(--focus-ring);
     }
   `]
 })
 export class CardComponent {
   @Input() variant: CardVariant = 'elevated';
-  @Input() clickable = false;
+  @HostBinding('class.is-clickable') @Input() clickable = false;
 }

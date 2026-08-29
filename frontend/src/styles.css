@@ -1,42 +1,451 @@
-* {
+/* ==========================================================================
+   Sistema de diseño — "Editorial claro"
+   --------------------------------------------------------------------------
+   Fondo papel, tipografía serif de display, un solo acento cálido.
+   El chrome del editor invierte a tinta oscura para que el lienzo destaque.
+
+   REGLA: ningún componente debe escribir un color literal. Todo sale de estos
+   tokens. Si falta un token para algo, se agrega aquí, no en el componente.
+   ========================================================================== */
+
+/* Las webfonts se cargan con <link> en index.html (Angular las inlinea en build). */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 :root {
-  /* Superficies (mismo degradado navy/morado que la home en toda la app) */
-  --color-bg: #040913;
-  --color-surface: #0f172a;
-  --color-surface-alt: #1e293b;
-  --color-surface-raised: rgba(15, 23, 42, 0.75);
+  /* ---------- Tipografía ---------- */
+  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
 
-  /* Bordes */
-  --color-border: rgba(51, 65, 85, 0.85);
-  --color-border-subtle: rgba(148, 163, 184, 0.35);
+  /* Escala tipográfica (fluida en los tamaños grandes) */
+  --text-display: clamp(2.75rem, 1.6rem + 5.2vw, 4.75rem); /* héroes */
+  --text-title: clamp(2rem, 1.3rem + 2.8vw, 3rem);         /* títulos de página */
+  --text-h2: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem);
+  --text-h3: 1.125rem;
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.78125rem;
+  --text-micro: 0.6875rem;
 
-  /* Texto */
-  --color-text: #ecf2ff;
-  --color-text-secondary: #cbd5e1;
-  --color-text-muted: #94a3b8;
+  --leading-tight: 1.04;
+  --leading-snug: 1.22;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.7;
 
-  /* Acento de marca (barra superior de menús, hover de enlaces, focus) */
-  --color-accent-from: #2563eb;
-  --color-accent-to: #7c3aed;
-  --gradient-accent: linear-gradient(90deg, var(--color-accent-from), var(--color-accent-to));
-  --gradient-pill: linear-gradient(90deg, #c026d3, #7c3aed);
-  --color-link: #93c5fd;
-  --color-link-hover: #60a5fa;
+  --tracking-tight: -0.022em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.02em;
+  --tracking-caps: 0.09em;
 
-  /* Estado */
-  --color-danger: #ef4444;
-  --color-danger-hover: #dc2626;
-  --color-danger-bg: rgba(127, 29, 29, 0.18);
-  --color-danger-border: rgba(248, 113, 113, 0.35);
-  --color-danger-text: #fca5a5;
+  /* ---------- Color: superficies ---------- */
+  --paper: #faf9f6;          /* fondo de la app */
+  --paper-deep: #f2efe8;     /* secciones alternas / sunken */
+  --surface: #ffffff;        /* tarjetas, modales, popovers */
+  --surface-hover: #fbfaf7;
+  --surface-sunken: #f4f2ec; /* inputs, thumbnails, placeholders */
+  --paper-translucent: rgba(250, 249, 246, 0.86); /* barras sticky con backdrop-filter */
+  --scrim: rgba(23, 20, 15, 0.44);                /* velo de modales y overlays */
+
+  /* ---------- Color: tinta (texto) ---------- */
+  --ink: #17140f;            /* titulares, texto principal */
+  --ink-secondary: #55504a;  /* párrafos secundarios */
+  --ink-muted: #8b847a;      /* metadatos, placeholders */
+  --ink-faint: #b3aca1;      /* deshabilitado */
+  --ink-inverse: #faf9f6;    /* texto sobre tinta */
+  --ink-hover: #000000;      /* hover de superficies de tinta sólida */
+  --ink-active: #2a251d;     /* :active de superficies de tinta sólida */
+
+  /* ---------- Color: líneas ---------- */
+  --line: rgba(23, 20, 15, 0.09);        /* hairline por defecto */
+  --line-strong: rgba(23, 20, 15, 0.16); /* bordes de input, divisores marcados */
+  --line-heavy: rgba(23, 20, 15, 0.28);  /* hover de input */
+
+  /* ---------- Color: acento ---------- */
+  --accent: #b4451f;         /* terracota: enlaces, foco, estado activo */
+  --accent-hover: #93360f;
+  --accent-soft: rgba(180, 69, 31, 0.09);
+  --accent-line: rgba(180, 69, 31, 0.28);
+  --accent-ink: #ffffff;     /* texto sobre acento sólido */
+
+  /* ---------- Color: estados ---------- */
+  --danger: #a5271b;
+  --danger-hover: #86180f;
+  --danger-soft: rgba(165, 39, 27, 0.08);
+  --danger-line: rgba(165, 39, 27, 0.26);
+  --success: #2f6a45;
+  --success-soft: rgba(47, 106, 69, 0.09);
+
+  /* ---------- Chrome oscuro (editor / presentación) ---------- */
+  --chrome-bg: #17140f;
+  --chrome-surface: #211d17;
+  --chrome-surface-hover: #2b261f;
+  --chrome-sunken: #100e0a;
+  --chrome-ink: #f3f0ea;
+  --chrome-ink-secondary: #b8b1a6;
+  --chrome-ink-muted: #857e73;
+  --chrome-line: rgba(243, 240, 234, 0.11);
+  --chrome-line-strong: rgba(243, 240, 234, 0.2);
+  --chrome-accent: #e8804f;      /* acento legible sobre tinta */
+  --chrome-accent-soft: rgba(232, 128, 79, 0.16);
+  --chrome-danger: #e97367;      /* rojo legible sobre tinta (errores, salir) */
+  --chrome-danger-soft: rgba(233, 115, 103, 0.16);
+
+  /* ---------- Espaciado (base 4) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  /* Canaleta lateral coherente en todas las páginas */
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --measure: 68ch;    /* ancho de lectura */
+  --page-max: 1240px; /* ancho máximo del contenido */
+  --header-h: 4rem;   /* alto de la barra sticky; el catálogo lo usa de offset */
+
+  /* ---------- Radios ---------- */
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* ---------- Sombras (cálidas, no negras puras) ---------- */
+  --shadow-xs: 0 1px 2px rgba(23, 20, 15, 0.05);
+  --shadow-sm: 0 1px 2px rgba(23, 20, 15, 0.05), 0 2px 6px rgba(23, 20, 15, 0.04);
+  --shadow-md: 0 2px 4px rgba(23, 20, 15, 0.04), 0 8px 20px rgba(23, 20, 15, 0.07);
+  --shadow-lg: 0 4px 8px rgba(23, 20, 15, 0.05), 0 18px 44px rgba(23, 20, 15, 0.11);
+  --shadow-xl: 0 8px 16px rgba(23, 20, 15, 0.06), 0 34px 80px rgba(23, 20, 15, 0.16);
+  --shadow-chrome: 0 10px 30px rgba(0, 0, 0, 0.45);
+
+  /* ---------- Movimiento ---------- */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --dur-slow: 320ms;
+
+  /* ---------- Anillo de foco (uno solo en toda la app) ---------- */
+  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
+  --focus-ring-chrome: 0 0 0 2px var(--chrome-bg), 0 0 0 4px var(--chrome-accent);
+
+  --z-header: 100;
+  --z-dropdown: 400;
+  --z-drawer: 700;
+  --z-modal: 1000;
+  --z-present: 2000;
+
+}
+
+/* Tema nocturno: conserva el acento terracota y eleva el contraste del papel. */
+.dark-theme {
+  color-scheme: dark;
+  --paper: #17140f;
+  --paper-deep: #211d17;
+  --surface: #26211a;
+  --surface-hover: #302920;
+  --surface-sunken: #100e0a;
+  --paper-translucent: rgba(23, 20, 15, 0.88);
+  --ink: #f3f0ea;
+  --ink-secondary: #c7c0b5;
+  --ink-muted: #a49b8f;
+  --ink-faint: #81786d;
+  --ink-inverse: #17140f;
+  --ink-hover: #ffffff;
+  --ink-active: #e8e2d8;
+  --line: rgba(243, 240, 234, 0.12);
+  --line-strong: rgba(243, 240, 234, 0.22);
+  --line-heavy: rgba(243, 240, 234, 0.34);
+  --accent-soft: rgba(232, 128, 79, 0.16);
+  --accent-line: rgba(232, 128, 79, 0.42);
+  --accent-ink: #17140f;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.38);
+  --shadow-xl: 0 34px 80px rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================================================
+   Contexto de chrome oscuro
+   --------------------------------------------------------------------------
+   Las primitivas compartidas (app-button, app-select, app-input) están escritas
+   contra los tokens de papel. Envolverlas en `.u-chrome` reasigna esos tokens a
+   sus equivalentes de tinta, así el mismo componente funciona en la barra oscura
+   del editor sin duplicar variantes ni tocar el componente.
+
+   Las custom properties atraviesan la encapsulación de estilos de Angular, por
+   eso basta con poner la clase en el contenedor.
+   ========================================================================== */
+
+.u-chrome {
+  --paper: var(--chrome-bg);
+  --paper-deep: var(--chrome-sunken);
+  --surface: var(--chrome-surface);
+  --surface-hover: var(--chrome-surface-hover);
+  --surface-sunken: var(--chrome-sunken);
+
+  --ink: var(--chrome-ink);
+  --ink-secondary: var(--chrome-ink-secondary);
+  --ink-muted: var(--chrome-ink-muted);
+  --ink-faint: var(--chrome-ink-muted);
+  --ink-inverse: var(--chrome-bg);
+  --ink-hover: var(--chrome-surface-hover);
+  --ink-active: var(--chrome-surface);
+
+  --line: var(--chrome-line);
+  --line-strong: var(--chrome-line-strong);
+  --line-heavy: var(--chrome-line-strong);
+
+  --accent: var(--chrome-accent);
+  --accent-hover: var(--chrome-accent);
+  --accent-soft: var(--chrome-accent-soft);
+  --accent-line: var(--chrome-accent);
+  --accent-ink: var(--chrome-bg);
+
+  --danger: var(--chrome-danger);
+  --danger-hover: var(--chrome-danger);
+  --danger-soft: var(--chrome-danger-soft);
+  --danger-line: var(--chrome-danger);
+
+  --shadow-xs: none;
+  --shadow-sm: var(--shadow-chrome);
+  --shadow-md: var(--shadow-chrome);
+  --shadow-lg: var(--shadow-chrome);
+  --shadow-xl: var(--shadow-chrome);
+
+  --focus-ring: var(--focus-ring-chrome);
+
+  color: var(--chrome-ink);
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 html,
 body {
   margin: 0;
   min-height: 100%;
-  background-color: var(--color-bg);
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-normal);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--dur) var(--ease);
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+/* Un solo estilo de foco para toda la app, solo con teclado. */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+/* Barras de scroll discretas y acordes al papel. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-heavy) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: var(--radius-pill);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--line-heavy);
+  background-clip: content-box;
+}
+
+/* ==========================================================================
+   Utilidades tipográficas y de layout
+   Son globales a propósito: Angular encapsula los estilos de componente,
+   pero styles.css alcanza a todos los elementos.
+   ========================================================================== */
+
+.u-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-display);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink);
+}
+
+.u-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-title);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.u-h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-h2);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+/* Etiqueta pequeña en versalitas: secciones, kickers, encabezados de grupo. */
+.u-eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.u-lede {
+  font-size: 1.0625rem;
+  line-height: var(--leading-relaxed);
+  color: var(--ink-secondary);
+  max-width: var(--measure);
+}
+
+.u-meta {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.u-page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.u-rule {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  margin: 0;
+}
+
+.u-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skeleton de carga sobre papel. */
+.u-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-sunken) 0%,
+    var(--paper-deep) 50%,
+    var(--surface-sunken) 100%
+  );
+  background-size: 200% 100%;
+  animation: u-shimmer 1.4s var(--ease) infinite;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes u-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@keyframes u-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes u-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

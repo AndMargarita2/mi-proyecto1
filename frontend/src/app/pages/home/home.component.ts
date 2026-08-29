@@ -35,6 +35,9 @@ export class HomeComponent implements OnInit {
   protected loginModalOpen = false;
   protected menuOpen = false;
 
+  /** Tres tarjetas fantasma mientras carga el listado. */
+  protected readonly skeletons = [0, 1, 2];
+
   ngOnInit(): void {
     this.route.queryParamMap.subscribe(params => {
       if (params.get('login') === '1') {
@@ -93,6 +96,14 @@ export class HomeComponent implements OnInit {
 
   openPresentation(item: PresentationSummary): void {
     this.router.navigate(['/crear-presentacion', item.id]);
+  }
+
+  /**
+   * Variante de portada esquemática de la tarjeta. Deriva del id para que el
+   * carrusel no se vea como una fila de miniaturas idénticas.
+   */
+  thumbClass(id: number): string {
+    return `thumb-v${((id % 3) + 3) % 3}`;
   }
 
   /** Desplaza el carrusel una "página" (ancho visible) hacia adelante o atrás. */

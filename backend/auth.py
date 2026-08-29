@@ -10,7 +10,16 @@ from sqlalchemy.orm import Session
 from database import get_db
 from models import User
 
-SECRET_KEY = os.environ.get("JWT_SECRET", "dev-secret-change-me-mi-proyecto1")
+_DEV_SECRET = "dev-secret-change-me-mi-proyecto1"
+SECRET_KEY = os.environ.get("JWT_SECRET", _DEV_SECRET)
+
+# En producción un secreto conocido permite falsificar tokens de cualquier
+# usuario, incluido el admin. Mejor no arrancar que arrancar inseguro.
+if SECRET_KEY == _DEV_SECRET and os.environ.get("ENV", "").lower() in {"prod", "production"}:
+    raise RuntimeError(
+        "JWT_SECRET no está definido. Genera uno con: python -c "
+        "\"import secrets; print(secrets.token_urlsafe(48))\""
+    )
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 dias
 

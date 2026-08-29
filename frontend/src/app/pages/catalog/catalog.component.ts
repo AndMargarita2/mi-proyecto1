@@ -38,17 +38,20 @@ export class CatalogComponent implements OnInit {
   protected menuOpen = false;
 
   protected categoryOptions: SelectOption[] = [
-    { value: 'all', label: 'Todas las categorias' },
-    { value: 'tech', label: 'Tecnologia' },
+    { value: 'all', label: 'Todas las categorías' },
+    { value: 'tech', label: 'Tecnología' },
     { value: 'business', label: 'Negocios' },
-    { value: 'education', label: 'Educacion' }
+    { value: 'education', label: 'Educación' }
   ];
 
   protected sortOptions: SelectOption[] = [
-    { value: 'recent', label: 'Mas recientes' },
-    { value: 'popular', label: 'Mas populares' },
+    { value: 'recent', label: 'Más recientes' },
+    { value: 'popular', label: 'Más populares' },
     { value: 'name', label: 'Por nombre' }
   ];
+
+  /** Huecos fantasma de la grilla mientras carga. Solo sirven para iterar. */
+  protected readonly skeletonSlots = [1, 2, 3, 4, 5, 6];
 
   protected selectedCategory: string | number = 'all';
   protected selectedSort: string | number = 'recent';
@@ -97,6 +100,29 @@ export class CatalogComponent implements OnInit {
 
   onSearchSubmit(query: string): void {
     this.router.navigate([], { queryParams: query ? { q: query } : {} });
+  }
+
+  /** Etiqueta legible de una categoría, reutilizando el mapa del filtro. */
+  protected categoryLabel(category: string): string {
+    return this.categoryOptions.find(option => option.value === category)?.label ?? 'General';
+  }
+
+  /** ¿El vacío es "no hay nada" o "tu búsqueda no encontró nada"? */
+  protected get isFiltered(): boolean {
+    return !!this.currentQuery || this.selectedCategory !== 'all';
+  }
+
+  /** Descarta el chip de búsqueda limpiando el query param. */
+  protected onClearSearch(): void {
+    this.router.navigate([], { queryParams: {} });
+  }
+
+  /** Vuelve al catálogo completo: sin búsqueda y sin filtro de categoría. */
+  protected onResetFilters(): void {
+    this.selectedCategory = 'all';
+    this.applyFilter('');
+    this.cdr.markForCheck();
+    this.router.navigate([], { queryParams: {} });
   }
 
   isOwner(item: PresentationSummary): boolean {

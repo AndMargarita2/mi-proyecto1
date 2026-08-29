@@ -2,14 +2,13 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HeaderComponent } from '../../components/header.component';
 import { ButtonComponent } from '../../components/button.component';
-import { CardComponent } from '../../components/card.component';
 import { AuthService } from '../../services/auth.service';
 import { AdminService, PendingUser } from '../../services/admin.service';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, ButtonComponent, CardComponent],
+  imports: [CommonModule, HeaderComponent, ButtonComponent],
   templateUrl: './admin.component.html',
   styleUrl: './admin.component.css'
 })
@@ -22,6 +21,9 @@ export class AdminComponent implements OnInit {
   protected loading = true;
   protected busyId: number | null = null;
   protected errorMessage = '';
+
+  /** Filas fantasma mientras carga la lista. Solo sirven para iterar. */
+  protected readonly skeletonSlots = [1, 2, 3];
 
   ngOnInit(): void {
     this.loadSolicitudes();

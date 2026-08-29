@@ -5,87 +5,160 @@ import {
   EventEmitter,
   OnChanges,
   SimpleChanges,
-  OnInit
+  OnInit,
+  inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from './button.component';
 import { InputComponent } from './input.component';
+import { ThemeService } from '../services/theme.service';
 
 export type HeaderType = 'main' | 'catalog' | 'editor';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, ButtonComponent, InputComponent],
+  imports: [CommonModule, RouterLink, RouterLinkActive, FormsModule, ButtonComponent, InputComponent],
   template: `
     <header [class]="getHeaderClasses()">
-      <!-- Main Header -->
+      <!-- Barra principal (home) -->
       <ng-container *ngIf="type === 'main'">
-        <button type="button" class="menu-btn" aria-label="Abrir menu" (click)="onMenuClick.emit()">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-        <app-input
-          type="search"
-          [placeholder]="searchPlaceholder"
-          aria-label="Buscar proyecto"
-          [(ngModel)]="searchDraft"
-          (keyup.enter)="handleSearchSubmit()"
-        ></app-input>
-        <ng-container *ngIf="userDisplayName; else mainLoginBtn">
-          <a *ngIf="isAdmin" routerLink="/admin" class="admin-link">Panel del maestro</a>
-          <span class="user-chip" [title]="userDisplayName">{{ userDisplayName }}</span>
-          <app-button variant="secondary" (onClick)="onLogoutClick.emit()">Salir</app-button>
-        </ng-container>
-        <ng-template #mainLoginBtn>
-          <app-button
-            variant="secondary"
-            (onClick)="onLoginClick.emit()"
-          >
-            Iniciar sesion
-          </app-button>
-        </ng-template>
-      </ng-container>
+        <div class="bar u-page">
+          <div class="bar-start">
+            <button
+              type="button"
+              class="menu-btn"
+              aria-label="Abrir menú"
+              [attr.aria-expanded]="menuExpanded"
+              (click)="onMenuClick.emit()"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
 
-      <!-- Catalog Header -->
-      <ng-container *ngIf="type === 'catalog'">
-        <div class="left-group">
-          <button type="button" class="menu-btn" aria-label="Abrir menu" (click)="onMenuClick.emit()">
-            <span></span>
-            <span></span>
-            <span></span>
-          </button>
-          <h1>{{ title }}</h1>
+            <a routerLink="/" class="brand" aria-label="almxlvx.com — ir al inicio">
+              <span class="brand-logo" aria-hidden="true">
+                <img src="alMxlx-logo.webp" alt="" />
+              </span>
+            </a>
+          </div>
+
+          <div class="bar-search">
+            <app-input
+              type="search"
+              variant="search"
+              [placeholder]="searchPlaceholder"
+              ariaLabel="Buscar proyecto"
+              [(ngModel)]="searchDraft"
+              (keyup.enter)="handleSearchSubmit()"
+            ></app-input>
+          </div>
+
+          <div class="bar-end">
+            <button
+              type="button"
+              class="theme-toggle"
+              [attr.aria-label]="theme.isDark ? 'Cambiar a modo claro' : 'Cambiar a modo nocturno'"
+              [attr.title]="theme.isDark ? 'Modo claro' : 'Modo nocturno'"
+              [attr.aria-pressed]="theme.isDark"
+              (click)="theme.toggle()"
+            >
+              <svg *ngIf="!theme.isDark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v2M12 19v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M3 12h2M19 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/><circle cx="12" cy="12" r="4"/></svg>
+              <svg *ngIf="theme.isDark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M20.5 14.7A8.5 8.5 0 0 1 9.3 3.5 8.5 8.5 0 1 0 20.5 14.7Z"/></svg>
+            </button>
+            <ng-container *ngIf="userDisplayName; else mainLoginBtn">
+              <a *ngIf="isAdmin" routerLink="/admin" routerLinkActive="is-current"
+                 class="admin-link u-eyebrow">Panel del maestro</a>
+              <span class="user" [title]="userDisplayName">
+                <span class="user-avatar" aria-hidden="true">{{ userInitial }}</span>
+                <span class="user-chip">{{ userDisplayName }}</span>
+              </span>
+              <app-button variant="secondary" size="sm" (onClick)="onLogoutClick.emit()">Salir</app-button>
+            </ng-container>
+            <ng-template #mainLoginBtn>
+              <app-button variant="primary" size="sm" (onClick)="onLoginClick.emit()">
+                Iniciar sesión
+              </app-button>
+            </ng-template>
+          </div>
         </div>
-        <app-input
-          type="search"
-          [placeholder]="searchPlaceholder"
-          aria-label="Buscar en catalogo"
-          [(ngModel)]="searchDraft"
-          (keyup.enter)="handleSearchSubmit()"
-        ></app-input>
-        <ng-container *ngIf="userDisplayName; else catalogLoginBtn">
-          <a *ngIf="isAdmin" routerLink="/admin" class="admin-link">Panel del maestro</a>
-          <span class="user-chip" [title]="userDisplayName">{{ userDisplayName }}</span>
-          <app-button variant="secondary" size="sm" (onClick)="onLogoutClick.emit()">Salir</app-button>
-        </ng-container>
-        <ng-template #catalogLoginBtn>
-          <app-button
-            variant="secondary"
-            size="sm"
-            (onClick)="onUserClick.emit()"
-          >
-            usuario
-          </app-button>
-        </ng-template>
       </ng-container>
 
-      <!-- Editor: barra principal + cinta (contenido proyectado) -->
+      <!-- Barra de catálogo / panel -->
+      <ng-container *ngIf="type === 'catalog'">
+        <div class="bar u-page">
+          <div class="bar-start">
+            <button
+              type="button"
+              class="menu-btn"
+              aria-label="Abrir menú"
+              [attr.aria-expanded]="menuExpanded"
+              (click)="onMenuClick.emit()"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+
+            <a routerLink="/" class="brand" aria-label="almxlvx.com — ir al inicio">
+              <span class="brand-logo" aria-hidden="true">
+                <img src="alMxlx-logo.webp" alt="" />
+              </span>
+            </a>
+
+            <span class="brand-divider" aria-hidden="true"></span>
+            <p class="page-title">{{ title }}</p>
+          </div>
+
+          @if (showSearch) {
+          <div class="bar-search">
+            <app-input
+              type="search"
+              variant="search"
+              [placeholder]="searchPlaceholder"
+              ariaLabel="Buscar en el catálogo"
+              [(ngModel)]="searchDraft"
+              (keyup.enter)="handleSearchSubmit()"
+            ></app-input>
+          </div>
+          }
+
+          <div class="bar-end">
+            <button
+              type="button"
+              class="theme-toggle"
+              [attr.aria-label]="theme.isDark ? 'Cambiar a modo claro' : 'Cambiar a modo nocturno'"
+              [attr.title]="theme.isDark ? 'Modo claro' : 'Modo nocturno'"
+              [attr.aria-pressed]="theme.isDark"
+              (click)="theme.toggle()"
+            >
+              <svg *ngIf="!theme.isDark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v2M12 19v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M3 12h2M19 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/><circle cx="12" cy="12" r="4"/></svg>
+              <svg *ngIf="theme.isDark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M20.5 14.7A8.5 8.5 0 0 1 9.3 3.5 8.5 8.5 0 1 0 20.5 14.7Z"/></svg>
+            </button>
+            <ng-container *ngIf="userDisplayName; else catalogLoginBtn">
+              <a *ngIf="isAdmin" routerLink="/admin" routerLinkActive="is-current"
+                 class="admin-link u-eyebrow">Panel del maestro</a>
+              <span class="user" [title]="userDisplayName">
+                <span class="user-avatar" aria-hidden="true">{{ userInitial }}</span>
+                <span class="user-chip">{{ userDisplayName }}</span>
+              </span>
+              <app-button variant="secondary" size="sm" (onClick)="onLogoutClick.emit()">Salir</app-button>
+            </ng-container>
+            <ng-template #catalogLoginBtn>
+              <app-button variant="secondary" size="sm" (onClick)="onUserClick.emit()">
+                Iniciar sesión
+              </app-button>
+            </ng-template>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Editor: chrome oscuro, fila primaria + cinta (contenido proyectado) -->
       <ng-container *ngIf="type === 'editor'">
-        <div class="editor-shell">
+        <div class="editor-shell u-chrome">
           <div class="editor-row-primary">
             <div class="editor-header-start">
               @if (readOnly) {
@@ -122,10 +195,11 @@ export type HeaderType = 'main' | 'catalog' | 'editor';
                   <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
                 </svg>
               </a>
+              <span class="editor-sep" aria-hidden="true"></span>
               <div class="editor-primary-actions-host">
                 <ng-content select="[editorPrimaryActions]"></ng-content>
               </div>
-              <app-button 
+              <app-button
                 variant="primary"
                 size="sm"
                 (onClick)="onPresentClick.emit()"
@@ -146,41 +220,244 @@ export type HeaderType = 'main' | 'catalog' | 'editor';
       display: block;
     }
 
-    header {
-      padding: 16px 24px;
-      background-color: rgba(15, 23, 42, 0.92);
-      border-bottom: 1px solid var(--color-border, rgba(51, 65, 85, 0.85));
-      position: relative;
+    /* ---------- Barras sobre papel (main / catalog) ---------- */
+
+    header.main-topbar,
+    header.catalog-topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-header);
+      background-color: var(--paper-translucent);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .bar {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: var(--space-4);
+      min-height: var(--header-h);
+      padding-block: var(--space-3);
     }
 
-    header::before {
-      content: '';
+    .bar-start {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+      flex: 0 1 auto;
+    }
+
+    .bar-search {
+      flex: 1 1 auto;
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .bar-search app-input {
+      width: 100%;
+      max-width: 30rem;
+    }
+
+    .bar-end {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      /* Sin buscador (admin) no hay nada que empuje: el margen lo hace. */
+      margin-left: auto;
+      gap: var(--space-3);
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+
+    .theme-toggle {
+      display: inline-grid;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+
+    .theme-toggle:hover {
+      background-color: var(--surface-sunken);
+      color: var(--accent);
+    }
+
+    /* ---------- Marca ---------- */
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--ink);
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      transition: color var(--dur) var(--ease);
+    }
+
+    .brand:hover {
+      color: var(--accent);
+    }
+
+    .brand-logo {
+      position: relative;
+      display: block;
+      width: 2.75rem;
+      height: 2.75rem;
+      flex-shrink: 0;
+      overflow: hidden;
+      border-radius: 50%;
+      background: var(--ink);
+      transition: transform var(--dur) var(--ease);
+    }
+
+    .brand-logo img {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: var(--gradient-accent, linear-gradient(90deg, #2563eb, #7c3aed));
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      max-width: none;
+      height: auto;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: screen;
     }
 
-    header.main-topbar {
-      justify-content: space-between;
+    .brand-mark {
+      flex-shrink: 0;
+      overflow: visible;
+      transition: transform var(--dur) var(--ease);
     }
 
-    header.catalog-topbar {
-      justify-content: flex-start;
-      gap: 30px;
+    .brand:hover .brand-logo {
+      transform: translateY(-1px);
     }
+
+    .brand-word {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 1.5rem;
+      line-height: var(--leading-tight);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    .brand-divider {
+      width: 1px;
+      align-self: stretch;
+      margin-block: var(--space-1);
+      background: var(--line-strong);
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      letter-spacing: var(--tracking-wide);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    /* ---------- Hamburguesa ---------- */
+
+    .menu-btn {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      flex-shrink: 0;
+      background: none;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+
+    .menu-btn:hover {
+      background-color: var(--surface-sunken);
+      color: var(--accent);
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 18px;
+      height: 1.5px;
+      border-radius: var(--radius-pill);
+      background-color: currentColor;
+    }
+
+    /* ---------- Usuario ---------- */
+
+    .user {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .user-avatar {
+      display: grid;
+      place-items: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      flex-shrink: 0;
+      border-radius: var(--radius-pill);
+      background-color: var(--surface-sunken);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .user-chip {
+      font-size: var(--text-sm);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 10rem;
+    }
+
+    .admin-link {
+      color: var(--ink-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      padding: var(--space-1) var(--space-1);
+      border-radius: var(--radius-xs);
+      transition: color var(--dur) var(--ease);
+    }
+
+    /* Ya estás en /admin: el enlace repetiría el título de la barra. */
+    .admin-link.is-current {
+      display: none;
+    }
+
+    .admin-link:hover {
+      color: var(--accent);
+    }
+
+    /* ---------- Editor: chrome oscuro ---------- */
 
     header.editor-topbar {
-      padding: 0;
-      gap: 0;
-      flex-direction: column;
-      align-items: stretch;
-      border-bottom: none;
+      background-color: var(--chrome-bg);
+      color: var(--chrome-ink);
     }
 
     .editor-shell {
@@ -193,15 +470,16 @@ export type HeaderType = 'main' | 'catalog' | 'editor';
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      padding: 12px 20px;
-      border-bottom: 1px solid rgba(55, 65, 81, 0.9);
+      gap: var(--space-4);
+      padding: var(--space-2) var(--space-4);
+      border-bottom: 1px solid var(--chrome-line);
       overflow: visible;
     }
 
     .editor-primary-actions-host {
       display: flex;
       align-items: center;
+      gap: var(--space-2);
       flex-shrink: 0;
       overflow: visible;
     }
@@ -209,8 +487,8 @@ export type HeaderType = 'main' | 'catalog' | 'editor';
     .editor-toolbar-row {
       width: 100%;
       overflow: visible;
-      background: var(--color-surface-alt, #1e293b);
-      border-bottom: 1px solid var(--color-border, rgba(51, 65, 85, 0.85));
+      background-color: var(--chrome-surface);
+      border-bottom: 1px solid var(--chrome-line);
     }
 
     .editor-toolbar-row:empty {
@@ -230,198 +508,226 @@ export type HeaderType = 'main' | 'catalog' | 'editor';
       align-items: center;
       justify-content: flex-end;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: var(--space-2);
       flex-shrink: 0;
       min-width: 0;
       overflow: visible;
     }
 
-    .menu-btn {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 4px;
-      transition: all 0.2s ease;
-    }
-
-    .menu-btn:hover span {
-      background-color: #2563eb;
-    }
-
-    .menu-btn span {
-      width: 24px;
-      height: 2px;
-      background-color: white;
-      border-radius: 1px;
-      transition: all 0.3s ease;
+    .editor-sep {
+      width: 1px;
+      height: 1.25rem;
+      background: var(--chrome-line-strong);
+      flex-shrink: 0;
     }
 
     .mini-btn {
-      display: flex;
+      display: inline-flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       gap: 4px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
       background: transparent;
       border: none;
+      border-radius: var(--radius-sm);
+      color: var(--chrome-ink-secondary);
       cursor: pointer;
-      padding: 6px;
-      min-width: 40px;
-      min-height: 40px;
-      border-radius: 8px;
-      transition: background 0.2s ease;
+      transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
       flex-shrink: 0;
     }
 
     .mini-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .mini-btn:hover span {
-      background-color: #60a5fa;
+      background-color: var(--chrome-surface-hover);
+      color: var(--chrome-ink);
     }
 
     .mini-btn span {
       display: block;
-      width: 18px;
-      height: 2px;
-      background-color: #f8fafc;
-      border-radius: 1px;
+      width: 16px;
+      height: 1.5px;
+      background-color: currentColor;
+      border-radius: var(--radius-pill);
       flex-shrink: 0;
     }
 
     .editor-home-link {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #94a3b8;
+      width: 40px;
+      height: 40px;
+      color: var(--chrome-ink-secondary);
       flex-shrink: 0;
-      padding: 6px;
-      border-radius: 8px;
-      transition: color 0.2s ease, background 0.2s ease;
+      border-radius: var(--radius-sm);
+      transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
     }
 
     .editor-home-link:hover {
-      color: #e2e8f0;
-      background: rgba(255, 255, 255, 0.06);
+      color: var(--chrome-ink);
+      background-color: var(--chrome-surface-hover);
     }
 
+    /* El título es contenido, no un formulario: texto inline que revela
+       un filete al hover y una caja al foco. */
     .editor-title-input {
       width: 100%;
-      box-sizing: border-box;
       min-width: 0;
-      font-size: 17px;
-      font-weight: 600;
-      color: #e0f2fe;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 8px;
-      padding: 8px 12px;
+      box-sizing: border-box;
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      font-weight: 500;
+      letter-spacing: var(--tracking-tight);
+      color: var(--chrome-ink);
+      background-color: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: var(--space-2) var(--space-3);
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      text-overflow: ellipsis;
+      transition:
+        border-color var(--dur) var(--ease),
+        background-color var(--dur) var(--ease),
+        box-shadow var(--dur) var(--ease);
+    }
+
+    .editor-title-input:hover:not(:focus) {
+      border-color: var(--chrome-line);
+    }
+
+    .editor-title-input::placeholder {
+      color: var(--chrome-ink-muted);
+    }
+
+    .editor-title-input:focus {
+      background-color: var(--chrome-sunken);
+      border-color: var(--chrome-line-strong);
+      box-shadow: 0 0 0 3px var(--chrome-accent-soft);
     }
 
     .editor-title-readonly {
       margin: 0;
-      font-size: 17px;
-      font-weight: 700;
-      color: #e0f2fe;
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      font-weight: 500;
+      letter-spacing: var(--tracking-tight);
+      color: var(--chrome-ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      padding: 8px 4px;
+      padding: var(--space-2) var(--space-3);
     }
 
-    .editor-title-input::placeholder {
-      color: #64748b;
-    }
+    /* ---------- Responsive ---------- */
 
-    .editor-title-input:focus {
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
-    }
-
-    .user-chip {
-      color: #e5e7eb;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 0 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 140px;
-    }
-
-    .admin-link {
-      color: #93c5fd;
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
-      border: 1px solid rgba(96, 165, 250, 0.4);
-      border-radius: 999px;
-      padding: 6px 12px;
-    }
-
-    .admin-link:hover {
-      background: rgba(96, 165, 250, 0.1);
-    }
-
-    .left-group {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex: 1;
-    }
-
-    .left-group h1 {
-      font-size: 20px;
-      font-weight: 700;
-      margin: 0;
-      color: white;
-    }
-
-    app-input {
-      flex: 1;
-      max-width: 600px;
-      min-width: 200px;
-    }
-
-    @media (max-width: 640px) {
-      header.main-topbar,
-      header.catalog-topbar {
-        flex-wrap: wrap;
-        row-gap: 10px;
+    @media (max-width: 1024px) {
+      .bar-search app-input {
+        max-width: 24rem;
       }
 
-      app-input {
+      .user-chip {
+        max-width: 7rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .bar {
+        flex-wrap: wrap;
+        row-gap: var(--space-3);
+      }
+
+      .bar-start {
+        flex: 1 1 auto;
+      }
+
+      .bar-end {
+        flex: 0 0 auto;
+        gap: var(--space-2);
+      }
+
+      .bar-search {
         order: 3;
         flex-basis: 100%;
-        min-width: 0;
+      }
+
+      .bar-search app-input {
+        max-width: none;
+      }
+
+      .admin-link {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .brand-word,
+      .user-chip {
+        display: none;
+      }
+
+      .page-title {
+        font-size: var(--text-xs);
+      }
+
+      .editor-header-start {
         max-width: none;
       }
     }
 
-    /*
-     * :host antes de ::ng-deep es obligatorio aquí: sin él, la regla se vuelve
-     * global y pinta CUALQUIER <app-input> de la app. El color ya lo resuelve
-     * el tema oscuro por defecto de app-input; aquí solo ajustamos tamaño.
-     */
-    :host ::ng-deep app-input input {
-      padding: 12px 16px;
-      font-size: 16px;
+    /* ---------- Editor en teléfono ----------
+       Los cinco controles de la fila primaria (menú, inicio, categoría,
+       guardar, presentar) suman ~427px y no caben en 390. Se parte en dos
+       filas: el título arriba, las acciones abajo repartidas. */
+    @media (max-width: 640px) {
+      .editor-row-primary {
+        flex-wrap: wrap;
+        row-gap: var(--space-2);
+        padding-inline: var(--space-3);
+      }
+
+      .editor-header-start {
+        flex: 1 1 100%;
+        order: 1;
+      }
+
+      .editor-header-end {
+        flex: 1 1 100%;
+        order: 2;
+        flex-shrink: 1;
+        justify-content: space-between;
+        gap: var(--space-2);
+      }
+
+      /* El drawer ya lleva a Inicio: el icono duplica navegación y ocupa 40px. */
+      .editor-home-link,
+      .editor-sep {
+        display: none;
+      }
+
+      .editor-primary-actions-host {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .editor-title-input,
+      .editor-title-readonly {
+        font-size: var(--text-sm);
+      }
     }
   `]
 })
 export class HeaderComponent implements OnInit, OnChanges {
+  protected readonly theme = inject(ThemeService);
   @Input() type: HeaderType = 'main';
+  /** Se conserva por compatibilidad con integraciones anteriores. */
   @Input() logoText = 'D';
   @Input() title = '';
   @Input() titlePlaceholder = 'Nombre de la presentación';
   @Input() searchPlaceholder = 'Busca entre los proyectos...';
+  /** false oculta el buscador (p. ej. el panel de admin, donde no hay nada que buscar). */
+  @Input() showSearch = true;
   @Input() homeLink = '/';
   /** Estado del panel lateral del editor (para aria-expanded del botón menú). */
   @Input() menuExpanded = false;
@@ -444,6 +750,11 @@ export class HeaderComponent implements OnInit, OnChanges {
   /** Borrador local del título (evita saltos del cursor con solo [value]). */
   titleDraft = '';
   searchDraft = '';
+
+  /** Inicial para el avatar del usuario (solo presentación). */
+  get userInitial(): string {
+    return (this.userDisplayName ?? '').trim().charAt(0) || '·';
+  }
 
   ngOnInit(): void {
     this.titleDraft = this.title;
